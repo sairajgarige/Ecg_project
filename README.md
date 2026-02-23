@@ -689,6 +689,6 @@ For issues, questions, or contributions:
 
 ## 📷 Screenshots
 
-![Result](\screen_shots_record/page1.png)
+![page1](\screen_shots_record/page1.png)
 
 **Happy coding! 🚀**
