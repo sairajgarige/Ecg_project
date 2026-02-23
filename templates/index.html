@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-Based ECG Heart Disease Classifier using Deep Learning CNN">
+    <meta name="author" content="AI Project">
+    
+    <title>ECG Heart Disease Classifier - Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-dark bg-primary sticky-top">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-heartbeat"></i> ECG Heart Disease Classifier
+            </span>
+            <span class="navbar-text text-white" id="connectionStatus">
+                <span class="badge bg-success">Connected</span>
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid mt-4 mb-5">
+        
+        <!-- Page Title -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="display-6">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </h2>
+                <p class="text-muted">AI-Based ECG Classification using 1D CNN Deep Learning Model</p>
+            </div>
+        </div>
+
+        <!-- Statistics Row -->
+        <div class="row mb-4" id="statsSection">
+            <!-- Total Predictions -->
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Total Predictions</h6>
+                                <h2 class="mb-0" id="totalPredictions">0</h2>
+                            </div>
+                            <div class="stats-icon" style="background-color: #e3f2fd;">
+                                <i class="fas fa-calculator" style="color: #1976d2;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Normal Cases -->
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Normal Cases</h6>
+                                <h2 class="mb-0 text-success" id="normalCount">0</h2>
+                            </div>
+                            <div class="stats-icon" style="background-color: #e8f5e9;">
+                                <i class="fas fa-check-circle" style="color: #388e3c;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abnormal Cases -->
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Abnormal Cases</h6>
+                                <h2 class="mb-0 text-danger" id="abnormalCount">0</h2>
+                            </div>
+                            <div class="stats-icon" style="background-color: #ffebee;">
+                                <i class="fas fa-exclamation-circle" style="color: #d32f2f;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Confidence -->
+            <div class="col-md-3 mb-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Avg. Confidence</h6>
+                                <h2 class="mb-0 text-info" id="avgConfidence">0%</h2>
+                            </div>
+                            <div class="stats-icon" style="background-color: #e0f2f1;">
+                                <i class="fas fa-percentage" style="color: #00796b;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Row -->
+        <div class="row">
+            <!-- Prediction Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-brain"></i> ECG Signal Input & Prediction</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Input Form -->
+                        <form id="predictionForm">
+                            <div class="mb-3">
+                                <label for="ecgInput" class="form-label">ECG Signal (comma-separated values)</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="ecgInput" 
+                                    rows="4" 
+                                    placeholder="Enter 187 ECG signal values separated by commas&#10;Example: 0.1, 0.2, 0.3, ..."
+                                    required>
+                                </textarea>
+                                <small class="form-text text-muted">
+                                    Expected: 187 numeric values (will be padded/trimmed automatically)
+                                </small>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-primary w-100 mb-2" id="predictBtn">
+                                <i class="fas fa-sync-alt"></i> Predict
+                            </button>
+
+                            <!-- Sample Data Button -->
+                            <button type="button" class="btn btn-outline-secondary w-100" id="sampleBtn">
+                                <i class="fas fa-file-alt"></i> Load Sample Data
+                            </button>
+                        </form>
+
+                        <!-- Prediction Result -->
+                        <div id="resultContainer" style="display: none; margin-top: 20px;">
+                            <h6 class="mb-3">Prediction Result:</h6>
+                            <div class="result-box" id="resultBox">
+                                <p>
+                                    <strong>Status:</strong> 
+                                    <span id="predictionResult" class="badge"></span>
+                                </p>
+                                <p>
+                                    <strong>Confidence:</strong> 
+                                    <span id="confidenceScore" class="badge bg-info"></span>
+                                </p>
+                                <p>
+                                    <strong>Time:</strong> 
+                                    <span id="predictionTime" class="text-muted"></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Alert Messages -->
+                        <div id="alertContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Prediction Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECG Signal Visualization -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-wave-square"></i> ECG Signal Visualization</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="ecgChart" height="80"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Predictions Table -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Recent Predictions</h5>
+                        <button class="btn btn-sm btn-danger" id="clearHistoryBtn">
+                            <i class="fas fa-trash"></i> Clear History
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped" id="historyTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Prediction</th>
+                                        <th>Confidence</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyBody">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">
+                                            <i class="fas fa-inbox"></i> No predictions yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-light shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle"></i> About This System</h5>
+                        <p class="card-text">
+                            This is an AI-based ECG Heart Disease Classifier using a 1D Convolutional Neural Network (CNN) 
+                            trained on the MIT-BIH Arrhythmia Database. The model classifies ECG signals as either:
+                        </p>
+                        <ul>
+                            <li><strong>Normal (0):</strong> No cardiac abnormalities detected</li>
+                            <li><strong>Abnormal (1):</strong> Cardiac arrhythmias or abnormalities detected</li>
+                        </ul>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-warning"></i> 
+                                <strong>Disclaimer:</strong> This system is for educational and research purposes only. 
+                                It should not be used for clinical diagnosis without professional medical evaluation.
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">
+                ECG Heart Disease Classifier &copy; 2024 | 
+                AI-Based Deep Learning Project
+            </p>
+            <small class="text-muted">
+                Powered by TensorFlow, Keras, and Flask
+            </small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Main Application Script -->
+    <script>
+        // ====================================================================
+        // GLOBAL VARIABLES AND CONFIGURATION
+        // ====================================================================
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let predictionChart = null;
+        let ecgChart = null;
+        let currentEcgSignal = null;
+
+        // Sample ECG signal (187 values from normal heartbeat)
+                const SAMPLE_ECG_NORMAL = [
+            -0.145, -0.154, -0.163, -0.172, -0.181, -0.190, -0.199, -0.208, -0.217, -0.226,
+            -0.235, -0.244, -0.253, -0.262, -0.271, -0.280, -0.289, -0.298, -0.307, -0.316,
+            -0.325, -0.334, -0.343, -0.352, -0.361, -0.370, -0.379, -0.388, -0.397, -0.406,
+            -0.415, -0.424, -0.433, -0.442, -0.451, -0.460, -0.469, -0.478, -0.487, -0.496,
+            -0.505, -0.514, -0.523, -0.532, -0.541, -0.550, -0.559, -0.568, -0.577, -0.586,
+            -0.595, -0.604, -0.613, -0.622, -0.631, -0.640, -0.649, -0.658, -0.667, -0.676,
+            -0.685, -0.694, -0.703, -0.712, -0.721, -0.730, -0.739, -0.748, -0.757, -0.766,
+            -0.775, -0.784, -0.793, -0.802, -0.811, -0.820, -0.829, -0.838, -0.847, -0.856,
+            -0.865, -0.874, -0.883, -0.892, -0.901, -0.910, -0.919, -0.928, -0.937, -0.946,
+            -0.955, -0.964, -0.973, -0.982, -0.991, -1.000, -0.991, -0.982, -0.973, -0.964,
+            -0.955, -0.946, -0.937, -0.928, -0.919, -0.910, -0.901, -0.892, -0.883, -0.874,
+            -0.865, -0.856, -0.847, -0.838, -0.829, -0.820, -0.811, -0.802, -0.793, -0.784,
+            -0.775, -0.766, -0.757, -0.748, -0.739, -0.730, -0.721, -0.712, -0.703, -0.694,
+            -0.685, -0.676, -0.667, -0.658, -0.649, -0.640, -0.631, -0.622, -0.613, -0.604,
+            -0.595, -0.586, -0.577, -0.568, -0.559, -0.550, -0.541, -0.532, -0.523, -0.514,
+            -0.505, -0.496, -0.487, -0.478, -0.469, -0.460, -0.451, -0.442, -0.433, -0.424,
+            -0.415, -0.406, -0.397, -0.388, -0.379, -0.370, -0.361, -0.352, -0.343, -0.334,
+            -0.325, -0.316, -0.307, -0.298, -0.289, -0.280, -0.271, -0.262, -0.253, -0.244,
+            -0.235, -0.226, -0.217, -0.208, -0.199, -0.190, -0.181
+        ];
+
+        // ====================================================================
+        // UTILITY FUNCTIONS
+        // ====================================================================
+
+        /**
+         * Show alert message
+         */
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertId = 'alert-' + Date.now();
+            const alertHTML = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            alertContainer.innerHTML += alertHTML;
+            
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        /**
+         * Format timestamp
+         */
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        /**
+         * Format number with 2 decimal places
+         */
+        function formatNumber(num) {
+            return Math.round(num * 100) / 100;
+        }
+
+        /**
+         * Disable/Enable button during request
+         */
+        function setButtonLoading(buttonId, isLoading) {
+            const btn = document.getElementById(buttonId);
+            if (isLoading) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sync-alt"></i> Predict';
+            }
+        }
+
+        // ====================================================================
+        // API COMMUNICATION
+        // ====================================================================
+
+        /**
+         * Make prediction API call
+         */
+        async function makePrediction(ecgSignal) {
+            try {
+                setButtonLoading('predictBtn', true);
+                
+                const response = await fetch(`${API_BASE_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        ecg_signal: ecgSignal
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Prediction failed');
+                }
+
+                return data;
+            } catch (error) {
+                showAlert('danger', `<strong>Error:</strong> ${error.message}`);
+                throw error;
+            } finally {
+                setButtonLoading('predictBtn', false);
+            }
+        }
+
+        /**
+         * Fetch prediction history
+         */
+        async function fetchHistory(limit = 10) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/history?limit=${limit}`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to fetch history');
+                }
+
+                return data.records || [];
+            } catch (error) {
+                console.error('Error fetching history:', error);
+                return [];
+            }
+        }
+
+        /**
+         * Fetch statistics
+         */
+        async function fetchStatistics() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to fetch statistics');
+                }
+
+                return data;
+            } catch (error) {
+                console.error('Error fetching statistics:', error);
+                return null;
+            }
+        }
+
+        /**
+         * Clear prediction history
+         */
+        async function clearHistory() {
+            if (!confirm('Are you sure you want to clear all prediction records? This cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/clear-history`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to clear history');
+                }
+
+                showAlert('success', 'Prediction history cleared successfully');
+                updateDashboard();
+            } catch (error) {
+                showAlert('danger', `<strong>Error:</strong> ${error.message}`);
+            }
+        }
+
+        // ====================================================================
+        // UI UPDATE FUNCTIONS
+        // ====================================================================
+
+        /**
+         * Display prediction result
+         */
+        function displayPredictionResult(prediction, confidence) {
+            const resultContainer = document.getElementById('resultContainer');
+            const resultBadge = document.getElementById('predictionResult');
+            const confidenceBadge = document.getElementById('confidenceScore');
+            const timeSpan = document.getElementById('predictionTime');
+
+            // Set prediction badge
+            if (prediction === 'Normal') {
+                resultBadge.className = 'badge bg-success';
+                resultBadge.textContent = '✓ Normal Heartbeat';
+            } else {
+                resultBadge.className = 'badge bg-danger';
+                resultBadge.textContent = '⚠ Abnormal Heartbeat';
+            }
+
+            // Set confidence badge
+            confidenceBadge.className = 'badge bg-info';
+            confidenceBadge.textContent = `${formatNumber(confidence)}%`;
+
+            // Set timestamp
+            timeSpan.textContent = formatTime(new Date());
+
+            // Show result container
+            resultContainer.style.display = 'block';
+        }
+
+        /**
+         * Initialize and update prediction chart
+         */
+        function initPredictionChart(stats) {
+            const ctx = document.getElementById('predictionChart').getContext('2d');
+            
+            if (predictionChart) {
+                predictionChart.destroy();
+            }
+
+            const total = stats.total_predictions;
+            const normal = stats.normal_count;
+            const abnormal = stats.abnormal_count;
+
+            predictionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Normal', 'Abnormal'],
+                    datasets: [{
+                        data: [normal, abnormal],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderColor: ['#1e7e34', '#c82333'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 13 },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Initialize and update ECG signal chart
+         */
+        function initEcgChart(signal) {
+            const ctx = document.getElementById('ecgChart').getContext('2d');
+            
+            if (ecgChart) {
+                ecgChart.destroy();
+            }
+
+            const labels = signal.map((_, i) => i);
+
+            ecgChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'ECG Signal Amplitude',
+                        data: signal,
+                        borderColor: '#1f77b4',
+                        backgroundColor: 'rgba(31, 119, 180, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { font: { size: 12 } }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Time Sample'
+                            },
+                            grid: { display: true, alpha: 0.1 }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Amplitude'
+                            },
+                            grid: { display: true, alpha: 0.1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Update statistics cards
+         */
+        function updateStatistics(stats) {
+            document.getElementById('totalPredictions').textContent = stats.total_predictions;
+            document.getElementById('normalCount').textContent = stats.normal_count;
+            document.getElementById('abnormalCount').textContent = stats.abnormal_count;
+            document.getElementById('avgConfidence').textContent = formatNumber(stats.average_confidence) + '%';
+        }
+
+        /**
+         * Update prediction history table
+         */
+        async function updateHistoryTable() {
+            try {
+                const history = await fetchHistory(10);
+                const tbody = document.getElementById('historyBody');
+
+                if (history.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                <i class="fas fa-inbox"></i> No predictions yet
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = history.map(record => `
+                    <tr>
+                        <td>#${record.id}</td>
+                        <td>
+                            <span class="badge ${record.prediction === 'Normal' ? 'bg-success' : 'bg-danger'}">
+                                ${record.prediction}
+                            </span>
+                        </td>
+                        <td>${formatNumber(record.confidence)}%</td>
+                        <td><small>${formatTime(record.timestamp)}</small></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error updating history table:', error);
+            }
+        }
+
+        /**
+         * Update entire dashboard
+         */
+        async function updateDashboard() {
+            try {
+                const stats = await fetchStatistics();
+                if (stats) {
+                    updateStatistics(stats);
+                    initPredictionChart(stats);
+                }
+                await updateHistoryTable();
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+            }
+        }
+
+        // ====================================================================
+        // EVENT LISTENERS
+        // ====================================================================
+
+        /**
+         * Handle prediction form submission
+         */
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const input = document.getElementById('ecgInput').value.trim();
+            if (!input) {
+                showAlert('warning', 'Please enter ECG signal values');
+                return;
+            }
+
+            try {
+                // Parse input
+                const signal = input.split(',').map(val => {
+                    const num = parseFloat(val.trim());
+                    if (isNaN(num)) {
+                        throw new Error('Invalid numeric value');
+                    }
+                    return num;
+                });
+
+                if (signal.length === 0) {
+                    throw new Error('No values provided');
+                }
+
+                currentEcgSignal = signal;
+
+                // Visualize ECG signal
+                initEcgChart(signal);
+
+                // Make prediction
+                const result = await makePrediction(signal);
+                
+                // Display result
+                displayPredictionResult(result.prediction, result.confidence);
+                
+                // Update dashboard
+                showAlert('success', `Prediction successful: <strong>${result.prediction}</strong> (${formatNumber(result.confidence)}%)`);
+                updateDashboard();
+
+            } catch (error) {
+                showAlert('danger', `<strong>Error:</strong> ${error.message}`);
+            }
+        });
+
+        /**
+         * Load sample ECG data
+         */
+        document.getElementById('sampleBtn').addEventListener('click', () => {
+            document.getElementById('ecgInput').value = SAMPLE_ECG_NORMAL.join(', ');
+            showAlert('info', 'Sample normal ECG signal loaded. Click "Predict" to test the model.');
+        });
+
+        /**
+         * Clear history button
+         */
+        document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+
+        // ====================================================================
+        // INITIALIZATION
+        // ====================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize dashboard
+            updateDashboard();
+
+            // Refresh dashboard every 30 seconds
+            setInterval(updateDashboard, 30000);
+
+            // Initialize empty charts
+            const emptyStats = {
+                total_predictions: 0,
+                normal_count: 0,
+                abnormal_count: 0,
+                average_confidence: 0
+            };
+            initPredictionChart(emptyStats);
+            initEcgChart(SAMPLE_ECG_NORMAL);
+        });
+    </script>
+</body>
+</html>

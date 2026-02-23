@@ -1,0 +1,72 @@
+# ============================================================================
+# ECG Heart Disease Classifier - Python Dependencies
+# ============================================================================
+# Install using: pip install -r requirements.txt
+# ============================================================================
+
+# Data Processing and Analysis
+numpy==1.23.5
+pandas==1.5.3
+scikit-learn==1.2.2
+scipy==1.10.1
+
+# Deep Learning Framework
+tensorflow==2.12.0
+keras==2.12.0
+
+# Web Framework
+Flask==2.3.2
+Flask-CORS==4.0.0
+Flask-MySQLdb==1.0.1
+
+# Database
+# MySQLdb==1.2.5
+mysqlclient==2.1.1
+# Note: On Windows, you might need to use: pip install mysqlclient
+# Alternative: mysql-connector-python==8.0.33
+
+# Data Serialization
+joblib==1.2.0
+
+# Visualization (for training plots)
+matplotlib==3.7.1
+seaborn==0.12.2
+
+# Utilities
+python-dotenv==1.0.0
+Werkzeug==2.3.6
+Jinja2==3.1.2
+
+# Optional: Production Server
+gunicorn==20.1.0
+python-dotenv==1.0.0
+
+# Optional: API Documentation
+Flask-RESTful==0.3.10
+
+# Optional: Database Management
+# alembic==1.11.1
+# SQLAlchemy==2.0.15
+
+# ============================================================================
+# NOTES:
+# ============================================================================
+# 1. TensorFlow installation:
+#    - For CPU: pip install tensorflow-cpu
+#    - For GPU: pip install tensorflow (requires CUDA)
+#
+# 2. MySQL Connection:
+#    - On Windows, you might need to install mysqlclient manually
+#    - Alternative: Use mysql-connector-python instead of MySQLdb
+#
+# 3. Virtual Environment (Recommended):
+#    - python -m venv env
+#    - .\env\Scripts\activate (Windows)
+#    - source env/bin/activate (Linux/Mac)
+#    - pip install -r requirements.txt
+#
+# 4. Version Compatibility:
+#    - Python 3.8 or higher recommended
+#    - TensorFlow 2.x requires NumPy < 2.0
+#
+# ============================================================================
